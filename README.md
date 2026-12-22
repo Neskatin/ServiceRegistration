@@ -11,16 +11,9 @@ The package provides attributes and a source generator that emits static `IServi
 
 ## Installation
 
-The packages are published to GitHub Packages. Add the source once, using a personal access token with the `read:packages` scope:
-
 ```bash
-dotnet nuget add source https://nuget.pkg.github.com/Neskatin/index.json -n GitHub -u <github-user> -p <token> --store-password-in-clear-text
-```
-
-Install the generator package in the project that should receive generated registrations:
-
-```bash
-dotnet add package SecureHive.ServiceRegistration.Generators --version 1.0.0
+dotnet add package SecureHive.ServiceRegistration
+dotnet add package SecureHive.ServiceRegistration.Generators
 ```
 
 The generator package references `SecureHive.ServiceRegistration`, which contains the attributes used in application code.
