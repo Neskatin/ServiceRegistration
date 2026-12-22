@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp"/>
+    <PackageReference Include="xunit.v3.assert"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SecureHive.ServiceRegistration\SecureHive.ServiceRegistration.csproj"/>
+    <ProjectReference Include="..\..\src\SecureHive.ServiceRegistration.Generators\SecureHive.ServiceRegistration.Generators.csproj"/>
+  </ItemGroup>
+
+</Project>

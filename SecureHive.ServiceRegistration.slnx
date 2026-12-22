@@ -29,10 +29,17 @@
     <File Path=".github\workflows\nightly.yml" />
     <File Path=".github\workflows\pr.yml" />
   </Folder>
+  <Folder Name="/samples/">
+    <File Path="samples\Directory.Build.props" />
+    <Project Path="samples/SecureHive.ServiceRegistration.Sample/SecureHive.ServiceRegistration.Sample.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <File Path="src\Directory.Build.props" />
+    <Project Path="src/SecureHive.ServiceRegistration.Generators/SecureHive.ServiceRegistration.Generators.csproj" />
+    <Project Path="src/SecureHive.ServiceRegistration/SecureHive.ServiceRegistration.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <File Path="tests\Directory.Build.props" />
+    <Project Path="tests/SecureHive.ServiceRegistration.Generators.Test/SecureHive.ServiceRegistration.Generators.Test.csproj" />
   </Folder>
 </Solution>
