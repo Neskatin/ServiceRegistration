@@ -3,6 +3,7 @@
 # Version calculation
 calculation:
   mode: ContinuousDelivery       # Workflow mode
+  next-version: 1.0.0            # Minimum version; ignored once a higher version is tagged
   increment: Inherit             # Inherit increment from a previous version
   tag-prefix: '[vV]'             # Tag prefix for versioning
 

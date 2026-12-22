@@ -1,0 +1,21 @@
+@SecureHive_ServiceRegistration_Sample_HostAddress = https://localhost:7068
+
+### Greeting
+GET {{SecureHive_ServiceRegistration_Sample_HostAddress}}/
+Accept: application/json
+
+### Health
+GET {{SecureHive_ServiceRegistration_Sample_HostAddress}}/health
+Accept: application/json
+
+### Order
+GET {{SecureHive_ServiceRegistration_Sample_HostAddress}}/orders/42
+Accept: application/json
+
+### Stripe payment provider
+GET {{SecureHive_ServiceRegistration_Sample_HostAddress}}/payments/stripe
+Accept: application/json
+
+### PayPal payment provider
+GET {{SecureHive_ServiceRegistration_Sample_HostAddress}}/payments/paypal
+Accept: application/json
