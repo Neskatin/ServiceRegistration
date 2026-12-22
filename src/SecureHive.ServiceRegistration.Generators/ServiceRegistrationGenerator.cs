@@ -28,6 +28,7 @@ public sealed partial class ServiceRegistrationGenerator : IIncrementalGenerator
     {
         var classes = classDeclarations
             .Select(node => compilation.GetSemanticModel(node.SyntaxTree).GetDeclaredSymbol(node))
+            .Distinct(SymbolEqualityComparer.Default)
             .OfType<INamedTypeSymbol>()
             .Where(symbol => symbol.TypeKind == TypeKind.Class)
             .ToArray();

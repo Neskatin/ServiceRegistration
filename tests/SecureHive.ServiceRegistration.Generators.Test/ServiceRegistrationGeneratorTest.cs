@@ -375,6 +375,106 @@ public sealed class ServiceRegistrationGeneratorTest
         Assert.DoesNotContain("error CS", string.Join("\n", outputCompilation.GetDiagnostics(TestContext.Current.CancellationToken)));
     }
 
+    [Fact]
+    public void Initialize_InjectedPropertiesInMultiplePartialDeclarations_GeneratesSingleConstructor()
+    {
+        // Arrange
+        const string FirstSource = """
+            using SecureHive.ServiceRegistration;
+
+            namespace Demo;
+
+            public interface IClock { }
+            public interface ILogger { }
+
+            public sealed partial class Worker
+            {
+                [Inject]
+                public IClock Clock { get; }
+            }
+            """;
+
+        const string SecondSource = """
+            using SecureHive.ServiceRegistration;
+
+            namespace Demo;
+
+            public sealed partial class Worker
+            {
+                [Inject]
+                public ILogger Logger { get; }
+            }
+            """;
+
+        var parseOptions = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
+        var compilation = CSharpCompilation.Create(
+            "Demo",
+            [
+                CSharpSyntaxTree.ParseText(FirstSource, parseOptions, cancellationToken: TestContext.Current.CancellationToken),
+                CSharpSyntaxTree.ParseText(SecondSource, parseOptions, cancellationToken: TestContext.Current.CancellationToken),
+            ],
+            GetReferences(),
+            new(OutputKind.DynamicallyLinkedLibrary));
+
+        // Act
+        GeneratorDriver driver = CSharpGeneratorDriver.Create([new ServiceRegistrationGenerator().AsSourceGenerator()], parseOptions: parseOptions);
+        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var outputCompilation, out var diagnostics, TestContext.Current.CancellationToken);
+
+        var generatedTree = Assert.Single(driver.GetRunResult().GeneratedTrees);
+        var generated = generatedTree.GetText(TestContext.Current.CancellationToken).ToString();
+
+        // Assert
+        Assert.Empty(diagnostics);
+        Assert.Contains("public Worker(global::Demo.IClock clock, global::Demo.ILogger logger)", generated);
+        Assert.DoesNotContain("error CS", string.Join("\n", outputCompilation.GetDiagnostics(TestContext.Current.CancellationToken)));
+    }
+
+    [Fact]
+    public void Initialize_ExplicitServiceTypesAsSelfWithImplementedInterfaces_GeneratesOnlyForwardingRegistrations()
+    {
+        // Arrange
+        const string Source = """
+            using Microsoft.Extensions.DependencyInjection;
+            using SecureHive.ServiceRegistration;
+
+            namespace Demo;
+
+            public interface IFoo { }
+            public abstract class FooBase { }
+
+            [ServiceRegistration(
+                ServiceLifetime.Singleton,
+                ServiceTypes = new[] { typeof(IFoo), typeof(FooBase), typeof(Foo) },
+                AsSelfWithImplementedInterfaces = true)]
+            public sealed class Foo : FooBase, IFoo { }
+            """;
+
+        var compilation = CSharpCompilation.Create(
+            "Demo",
+            [CSharpSyntaxTree.ParseText(Source, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview), cancellationToken: TestContext.Current.CancellationToken)],
+            GetReferences(),
+            new(OutputKind.DynamicallyLinkedLibrary));
+
+        // Act
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(new ServiceRegistrationGenerator());
+        driver = driver.RunGenerators(compilation, TestContext.Current.CancellationToken);
+
+        var registrations = driver.GetRunResult().GeneratedTrees
+            .SelectMany(tree => tree.GetText().ToString().Split('\n'))
+            .Select(line => line.Trim())
+            .Where(line => line.StartsWith("services.Add", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal);
+
+        // Assert
+        Assert.Equal(
+            [
+                "services.AddSingleton<global::Demo.Foo, global::Demo.Foo>();",
+                "services.AddSingleton<global::Demo.FooBase>(serviceProvider => serviceProvider.GetRequiredService<global::Demo.Foo>());",
+                "services.AddSingleton<global::Demo.IFoo>(serviceProvider => serviceProvider.GetRequiredService<global::Demo.Foo>());",
+            ],
+            registrations);
+    }
+
     private static MetadataReference[] GetReferences()
     {
         var trustedAssemblies = ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))?.Split(Path.PathSeparator) ?? [];

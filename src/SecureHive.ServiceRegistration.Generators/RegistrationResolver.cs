@@ -89,7 +89,13 @@ public sealed partial class ServiceRegistrationGenerator
 
         if (explicitServiceTypes.Length > 0)
         {
-            builder.AddRange(explicitServiceTypes.Select(serviceType => new ServiceRegistration(implementation, serviceType, lifetime, name)));
+            // In shared-instance mode every service type except the implementation itself must forward to the self registration.
+            builder.AddRange(explicitServiceTypes.Select(serviceType => new ServiceRegistration(
+                implementation,
+                serviceType,
+                lifetime,
+                name,
+                resolveViaImplementation: asSelfWithImplementedInterfaces && !SymbolEqualityComparer.Default.Equals(serviceType, implementation))));
         }
 
         if (asImplementedInterfaces)
