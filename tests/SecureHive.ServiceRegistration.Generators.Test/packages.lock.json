@@ -215,10 +215,7 @@
         "type": "Project"
       },
       "securehive.serviceregistration.generators": {
-        "type": "Project",
-        "dependencies": {
-          "SecureHive.ServiceRegistration": "[1.0.0, )"
-        }
+        "type": "Project"
       },
       "Microsoft.CodeAnalysis.Analyzers": {
         "type": "CentralTransitive",
