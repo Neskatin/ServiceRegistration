@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- `SecureHive.ServiceRegistration` now includes the source generator, so a single package reference is enough.
+
+### Removed
+
+- **Breaking:** The separate `SecureHive.ServiceRegistration.Generators` package is no longer published. Remove its reference when upgrading.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added

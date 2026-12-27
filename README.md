@@ -13,10 +13,11 @@ The package provides attributes and a source generator that emits static `IServi
 
 ```bash
 dotnet add package SecureHive.ServiceRegistration
-dotnet add package SecureHive.ServiceRegistration.Generators
 ```
 
-The generator package references `SecureHive.ServiceRegistration`, which contains the attributes used in application code.
+The package contains both the attributes used in application code and the source generator.
+
+When upgrading from 1.0.0, remove the `SecureHive.ServiceRegistration.Generators` package reference. The generator is now included in the main package, and the separate package no longer receives updates.
 
 ## Explicit Attribute Registration
 
