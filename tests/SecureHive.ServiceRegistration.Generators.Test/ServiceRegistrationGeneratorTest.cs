@@ -54,6 +54,49 @@ public sealed class ServiceRegistrationGeneratorTest
     }
 
     [Fact]
+    public void Initialize_NoImplicitUsings_GeneratesCompilableRegistrations()
+    {
+        // Arrange
+        const string Source = """
+            using Microsoft.Extensions.DependencyInjection;
+            using SecureHive.ServiceRegistration;
+
+            namespace Demo;
+
+            [ServiceRegistrationModule(ServiceLifetime.Scoped, MethodName = "AddApplicationServices", NameEndsWith = "Service", AsImplementedInterfaces = true)]
+            [ServiceRegistrationModule(ServiceLifetime.Singleton, MethodName = "AddWorkers", NameEndsWith = "Worker", AsSelfWithImplementedInterfaces = true)]
+            public static partial class Registrations;
+
+            public interface IEmailService { }
+            public sealed class EmailService : IEmailService { }
+
+            public interface IWorker { }
+            public sealed class CompositeWorker : IWorker { }
+
+            public interface IClock { }
+
+            [ServiceRegistration(ServiceLifetime.Singleton, AsSelfWithImplementedInterfaces = true, Name = "system")]
+            public sealed class SystemClock : IClock { }
+            """;
+
+        var parseOptions = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
+        var compilation = CSharpCompilation.Create(
+            "Demo",
+            [CSharpSyntaxTree.ParseText(Source, parseOptions, cancellationToken: TestContext.Current.CancellationToken)],
+            GetReferences(),
+            new(OutputKind.DynamicallyLinkedLibrary));
+
+        // Act
+        GeneratorDriver driver = CSharpGeneratorDriver.Create([new ServiceRegistrationGenerator().AsSourceGenerator()], parseOptions: parseOptions);
+        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var outputCompilation, out var diagnostics, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Empty(diagnostics);
+        Assert.Equal(2, driver.GetRunResult().GeneratedTrees.Length);
+        Assert.Empty(outputCompilation.GetDiagnostics(TestContext.Current.CancellationToken).Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
+    }
+
+    [Fact]
     public void Initialize_ModuleWithTypeCallback_GeneratesCallbackInvocations()
     {
         // Arrange

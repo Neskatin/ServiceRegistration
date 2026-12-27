@@ -7,13 +7,25 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-27
+
+### Added
+
+- `SecureHive.ServiceRegistration` is now marked as compatible with trimming and Native AOT.
+
 ### Changed
 
+- **Breaking:** `SecureHive.ServiceRegistration` now targets .NET 11 instead of .NET Standard 2.0.
 - `SecureHive.ServiceRegistration` now includes the source generator, so a single package reference is enough.
 
 ### Removed
 
 - **Breaking:** The separate `SecureHive.ServiceRegistration.Generators` package is no longer published. Remove its reference when upgrading.
+- The `Microsoft.Extensions.DependencyInjection.Abstractions` package dependency, which is now part of .NET 11.
+
+### Fixed
+
+- Generated registrations now compile in projects that do not import `Microsoft.Extensions.DependencyInjection` globally, such as console apps.
 
 ## [1.0.0] - 2026-12-22
 
